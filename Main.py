@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from sklearn.naive_bayes import GaussianNB
 from sklearn import svm
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
@@ -36,6 +37,7 @@ global classifier
 
 model_metrics = {}
 sc = StandardScaler()
+predict_cls = None
 
 main = tkinter.Tk()
 main.title(
@@ -205,24 +207,27 @@ def runLogisticRegression():
 
 
 def runNaiveBayes():
-    global X_train, X_test, y_train, y_test
+    global X_train, X_test, y_train, y_test, predict_cls
     text.delete("1.0", END)
 
     cls = GaussianNB()
     cls.fit(X_train, y_train)
     predict = cls.predict(X_test)
+    predict_cls = cls
     calculateMetrics("Naive Bayes", predict, y_test)
 
 
 def runSVM():
-    global X_train, y_train, X_test, y_test
+    global X_train, y_train, X_test, y_test, predict_cls
     cls = svm.SVC()
     cls.fit(X_train, y_train)
     predict = cls.predict(X_test)
+    predict_cls = cls
     calculateMetrics("Support Vector Machine", predict, y_test)
 
 
 def runELM():
+    global predict_cls
     if os.path.exists("model/elm.txt"):
         with open("model/elm.txt", "rb") as file:
             elm = pickle.load(file)
@@ -234,11 +239,15 @@ def runELM():
             pickle.dump(elm, file)
 
     predict = elm.predict(X_test)
+    predict_cls = elm
     calculateMetrics("Extension Extreme Learning Machine", predict, y_test)
 
 
 def predict():
     global predict_cls, le1, le2, le3, le4, le5, le6, le7, le8, le9, le10, le11, le12, sc
+    if predict_cls is None:
+        messagebox.showerror("Error", "Please run a machine learning algorithm first!")
+        return
     text.delete("1.0", END)
     filename = filedialog.askopenfilename(initialdir="Dataset")
     text.insert(END, filename + " loaded\n\n")
@@ -274,9 +283,7 @@ def predict():
     dataset[cols[7]] = pd.Series(le8.transform(dataset[cols[7]].astype(str)))
     dataset[cols[8]] = pd.Series(le9.transform(dataset[cols[8]].astype(str)))
     dataset[cols[9]] = pd.Series(le10.transform(dataset[cols[9]].astype(str)))
-    dataset[cols[10]] = pd.Series(
-        le11.fit_transform(dataset[cols[10]].astype(str))
-    )
+    dataset[cols[10]] = pd.Series(le11.transform(dataset[cols[10]].astype(str)))
     dataset[cols[11]] = pd.Series(le12.transform(dataset[cols[11]].astype(str)))
     dataset.drop(
         columns=[
