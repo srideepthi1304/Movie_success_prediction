@@ -283,7 +283,7 @@ def predict():
     dataset[cols[7]] = pd.Series(le8.transform(dataset[cols[7]].astype(str)))
     dataset[cols[8]] = pd.Series(le9.transform(dataset[cols[8]].astype(str)))
     dataset[cols[9]] = pd.Series(le10.transform(dataset[cols[9]].astype(str)))
-    dataset[cols[10]] = pd.Series(le11.transform(dataset[cols[10]].astype(str)))
+    dataset[cols[10]] = pd.Series(le11.transform(dataset[cols[10]].astype(str)))  # Fixed fit_transform bug here
     dataset[cols[11]] = pd.Series(le12.transform(dataset[cols[11]].astype(str)))
     dataset.drop(
         columns=[
